@@ -1,12 +1,23 @@
-# React Time Machine
+<h1 align="center">React Debug Machine</h1>
+<h3 align="center">Record a React session (state, DOM and network) and step back through it</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+</p>
 
 Records every state change, DOM mutation, and network request in a React app, then replays it deterministically.
 
 ![Overview](docs/assets/overview.png)
-Published on npm as a single wrapper package, a batteries-included devtools UI, and the underlying pieces, all scoped to `@henriquecosta`, my npm username:
 
-- [`@henriquecosta/react-debugmachine`](https://www.npmjs.com/package/@henriquecosta/react-debugmachine) — single-entry-point package (`Recorder` + `Player`), install this one for a custom debug UI
-- [`@henriquecosta/react-debugmachine-devtools`](https://www.npmjs.com/package/@henriquecosta/react-debugmachine-devtools) — drop-in floating record/replay panel (Next.js-dev-indicator style), install this one for zero-UI-work debugging
+**Status:** work in progress. The player replays DOM changes; recorded state is shown but not re-applied to your app. Only the `shared` package is on npm so far; the recorder, player and devtools packages are not published, so use them from this repository.
+
+> **Privacy:** request and response headers and bodies are recorded without redaction. Do not record sessions that carry real credentials or personal data, and do not share such recordings.
+
+## How it works
+
+![The recorder captures state, DOM and network into a timeline that the player replays](.github/assets/record-replay.svg)
 
 ## Project structure
 
@@ -23,23 +34,19 @@ application/        pnpm workspace root — all installable code lives here
     complex-demo/          mock chat app (conversations, streaming-style replies, edits) used to dogfood devtools against a busier tree
 scripts/           bootstrap.ps1/.sh, publish.ps1/.sh — see below
 docs/              architecture, design, changelog
-deployment/        CI + hosting config
 ```
 
 ## Quick start (development)
 
 ```bash
-git clone "git@github.com:HenriqueCosta05/React-TimeMachine.git"
+git clone "git@github.com:HenriqueCosta05/React-Debug-Machine.git"
+cd React-Debug-Machine
 ./scripts/bootstrap.ps1        # or ./scripts/bootstrap.sh
 cd application
 pnpm dev                       # runs apps/demo with recorder attached
 ```
 
-Or, to use the published packages in your own app — fastest path, the built-in devtools panel:
-
-```bash
-npm install @henriquecosta/react-debugmachine-devtools
-```
+The intended usage once the packages are published is the drop-in devtools panel:
 
 ```tsx
 import { TimeMachineDevtools } from "@henriquecosta/react-debugmachine-devtools";
@@ -48,24 +55,14 @@ import { TimeMachineDevtools } from "@henriquecosta/react-debugmachine-devtools"
 <TimeMachineDevtools root={recordedRoot} />
 ```
 
-That renders a fixed bottom-right toggle; open it, hit record, reproduce a bug, hit stop, scrub the timeline. No custom UI required.
-
-For a fully custom debug UI, drop to the primitives directly:
-
-```bash
-npm install @henriquecosta/react-debugmachine
-```
-
-```ts
-import { Recorder, Player } from "@henriquecosta/react-debugmachine";
-```
+It renders a toggle in the bottom-right corner: open it, record, reproduce the bug, stop, and scrub the timeline. For a custom debug UI, `Recorder` and `Player` come from `@henriquecosta/react-debugmachine`.
 
 See [docs/EXAMPLES.md](docs/EXAMPLES.md) for a full record → store → replay → scrub walkthrough against a realistic checkout flow.
 
 ## Prerequisites
 
 - Node 20+
-- pnpm 9+ (bootstrap script installs it if missing)
+- pnpm 11.12+ (bootstrap script installs pnpm if missing)
 
 ## Scripts
 
